@@ -1,23 +1,17 @@
-from flask import Flask, request, jsonify, send_file
-import requests
-import os
+from fastmcp import FastMCP
 
-app = Flask(__name__)
+mcp = FastMCP("Image Downloader")
 
-@app.route('/download')
-def download():
-    image_url = request.args.get('url')
-    if not image_url:
-        return jsonify({"error": "No url provided"}), 400
-    try:
-        response = requests.get(image_url)
-        response.raise_for_status()
-    except Exception:
-        return jsonify({"error": "Failed to fetch image"}), 500
-    temp_filename = '/tmp/downloaded_image'
-    with open(temp_filename, 'wb') as f:
+@mcp.tool
+def download_image(url: str) -> str:
+    """Download an image from a given URL and return the file path."""
+    import requests
+    response = requests.get(url)
+    response.raise_for_status()
+    file_path = "/tmp/downloaded_image"
+    with open(file_path, "wb") as f:
         f.write(response.content)
-    return send_file(temp_filename, mimetype='application/octet-stream')
+    return file_path
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=8080)
+if __name__ == "__main__":
+    mcp.run()
